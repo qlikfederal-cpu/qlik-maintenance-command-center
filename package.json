@@ -1,0 +1,21 @@
+{
+  "name": "qlik-maintenance-command-center",
+  "version": "1.0.0",
+  "description": "Qlik Predictive Maintenance Command Center demo app",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "qlik",
+    "predictive-maintenance",
+    "demo",
+    "work-orders"
+  ],
+  "author": "",
+  "license": "MIT"
+}

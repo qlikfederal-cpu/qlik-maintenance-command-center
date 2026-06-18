@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: qlik-maintenance-command-center
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REQUIRE_API_KEY
+        value: false
+      - key: DEMO_API_KEY
+        value: demo-maintenance-key
