@@ -1,4 +1,4 @@
-# Qlik Predictive Maintenance Command Center
+# Predictive Maintenance Command Center
 
 A lightweight demo web app that makes the Qlik Answers to Qlik Automate handoff visible:
 
@@ -235,7 +235,7 @@ Full setup instructions are in [docs/qlik-automate-setup.md](docs/qlik-automate-
 
 ## Demo Reset
 
-Before a demo, click **Reset Demo Data** in the app or call:
+Before a demo, click **Reset Data** in the corner of the app or call:
 
 ```bash
 curl -X POST https://YOUR-RENDER-APP.onrender.com/api/reset

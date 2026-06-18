@@ -9,7 +9,7 @@ const {
 } = require("./dataStore");
 const { assetAliases } = require("./seedData");
 
-const appName = "Qlik Predictive Maintenance Command Center";
+const appName = "Predictive Maintenance Command Center";
 const port = Number(process.env.PORT || 3000);
 const publicDir = path.join(__dirname, "..", "public");
 
@@ -78,6 +78,14 @@ function deriveQueue(failureType) {
 
 function deriveIssue(failureType) {
   return issueByFailureType[failureType] || `Predicted ${failureType || "maintenance"} risk requiring review`;
+}
+
+function fallbackAssetForPartId(partId) {
+  const assets = Object.values(assetAliases);
+  if (!assets.length) return { asset_id: partId, asset_type: "Maintenance Asset" };
+  const text = String(partId || "");
+  const hash = [...text].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return assets[hash % assets.length];
 }
 
 function nextWorkOrderId(workOrders) {
@@ -172,6 +180,7 @@ function normalizeWorkOrderPayload(payload, workOrders) {
   const qlikPartId = valueFrom(payload, ["qlik_part_id", "Part ID", "part_id"]);
   const equipmentType = valueFrom(payload, ["equipment_type", "Type"]);
   const alias = qlikPartId ? assetAliases[qlikPartId] : undefined;
+  const fallbackAsset = qlikPartId ? fallbackAssetForPartId(qlikPartId) : undefined;
   const failureProbability = probabilityOrUndefined(
     valueFrom(payload, ["failure_probability", "Model Prediction"])
   );
@@ -189,8 +198,8 @@ function normalizeWorkOrderPayload(payload, workOrders) {
 
   const workOrder = {
     work_order_id: nextWorkOrderId(workOrders),
-    asset_id: payload.asset_id || alias?.asset_id || qlikPartId,
-    asset_type: payload.asset_type || alias?.asset_type || "Unknown Asset",
+    asset_id: payload.asset_id || alias?.asset_id || fallbackAsset?.asset_id || qlikPartId,
+    asset_type: payload.asset_type || alias?.asset_type || fallbackAsset?.asset_type || "Maintenance Asset",
     qlik_part_id: qlikPartId || undefined,
     equipment_type: equipmentType || undefined,
     issue: payload.issue || deriveIssue(failureType),

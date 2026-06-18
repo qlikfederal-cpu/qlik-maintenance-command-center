@@ -1,20 +1,7 @@
 const app = document.querySelector("#app");
 const toastRegion = document.querySelector("#toast-region");
 
-const API_ENDPOINT = "/api/workorders";
 const POLL_MS = 3000;
-const SAMPLE_PAYLOAD = {
-  "Part ID": "H33979",
-  Type: "H",
-  "Air temperature (K)": 302.7,
-  "Process temperature (K)": 310.8,
-  "Rotational speed (rpm)": 1275,
-  "Torque (Nm)": 55.0,
-  "Part Wear": 25,
-  "Failure Type": "Heat Dissipation Failure",
-  "Model Prediction": "86.0%"
-};
-
 let pollTimer;
 let seenIds = new Set();
 let initializedQueue = false;
@@ -72,7 +59,7 @@ function shell(content) {
     <header class="app-header">
       <div>
         <div class="eyebrow">Federal maintenance operations demo</div>
-        <h1>Qlik Predictive Maintenance Command Center</h1>
+        <h1>Predictive Maintenance Command Center</h1>
         <p>Live maintenance work orders created from Qlik Answers</p>
       </div>
       <div class="live-cluster">
@@ -87,7 +74,6 @@ function shell(content) {
 function metricCards(workorders) {
   const openCount = workorders.filter((wo) => wo.status !== "Complete").length;
   const criticalCount = workorders.filter((wo) => wo.priority === "Critical").length;
-  const qlikCount = workorders.filter((wo) => wo.source === "Qlik Answers").length;
   const inProgressCount = workorders.filter((wo) => wo.status === "In Progress").length;
 
   return `
@@ -99,10 +85,6 @@ function metricCards(workorders) {
       <div class="metric">
         <span>Critical</span>
         <strong>${criticalCount}</strong>
-      </div>
-      <div class="metric">
-        <span>From Qlik Answers</span>
-        <strong>${qlikCount}</strong>
       </div>
       <div class="metric">
         <span>In Progress</span>
@@ -148,17 +130,6 @@ function queueTemplate(workorders, lastUpdated) {
   return shell(`
     <main>
       ${metricCards(workorders)}
-      <section class="toolbar">
-        <div>
-          <div class="api-label">Qlik Automate target</div>
-          <code>POST ${API_ENDPOINT}</code>
-        </div>
-        <div class="toolbar-actions">
-          <button class="button secondary" id="copy-endpoint">Copy Endpoint</button>
-          <button class="button secondary" id="reset-demo">Reset Demo Data</button>
-          <button class="button primary" id="create-sample">Create Sample Work Order</button>
-        </div>
-      </section>
       <section class="queue-section">
         <div class="section-title">
           <div>
@@ -189,6 +160,7 @@ function queueTemplate(workorders, lastUpdated) {
           </table>
         </div>
       </section>
+      <button class="corner-reset" id="reset-demo">Reset Data</button>
     </main>
   `);
 }
@@ -221,30 +193,10 @@ async function loadQueueData({ quiet = false } = {}) {
 }
 
 function wireQueueActions() {
-  document.querySelector("#create-sample")?.addEventListener("click", async () => {
-    const button = document.querySelector("#create-sample");
-    button.disabled = true;
-    button.textContent = "Creating...";
-    try {
-      const data = await request("/api/workorders", {
-        method: "POST",
-        body: JSON.stringify(SAMPLE_PAYLOAD)
-      });
-      highlightedIds.add(data.work_order_id);
-      showToast(data.message);
-      await loadQueueData({ quiet: true });
-    } catch (error) {
-      showToast(error.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = "Create Sample Work Order";
-    }
-  });
-
   document.querySelector("#reset-demo")?.addEventListener("click", async () => {
     const button = document.querySelector("#reset-demo");
     button.disabled = true;
-    button.textContent = "Resetting...";
+    button.textContent = "Resetting";
     try {
       const data = await request("/api/reset", { method: "POST", body: "{}" });
       initializedQueue = false;
@@ -256,14 +208,8 @@ function wireQueueActions() {
       showToast(error.message);
     } finally {
       button.disabled = false;
-      button.textContent = "Reset Demo Data";
+      button.textContent = "Reset Data";
     }
-  });
-
-  document.querySelector("#copy-endpoint")?.addEventListener("click", async () => {
-    const endpoint = `${location.origin}${API_ENDPOINT}`;
-    await navigator.clipboard.writeText(endpoint).catch(() => {});
-    showToast(`Copied ${endpoint}`);
   });
 
   document.querySelectorAll("tr[data-href]").forEach((row) => {

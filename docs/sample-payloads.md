@@ -77,8 +77,8 @@ curl -X POST https://YOUR-RENDER-APP.onrender.com/api/workorders \
   "message": "Work order WO-1047 created and added to the Norfolk Aviation Maintenance queue.",
   "work_order": {
     "work_order_id": "WO-1047",
-    "asset_id": "H33979",
-    "asset_type": "Unknown Asset",
+    "asset_id": "CG-2302",
+    "asset_type": "HC-144 Ocean Sentry",
     "qlik_part_id": "H33979",
     "equipment_type": "H",
     "issue": "Predicted heat dissipation failure requiring inspection",
@@ -112,7 +112,7 @@ The API also accepts this equivalent payload if you prefer cleaner input names i
 }
 ```
 
-## Reset Demo Data
+## Reset Data
 
 ```bash
 curl -X POST http://localhost:3000/api/reset

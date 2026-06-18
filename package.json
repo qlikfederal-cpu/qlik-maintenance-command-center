@@ -1,7 +1,7 @@
 {
   "name": "qlik-maintenance-command-center",
   "version": "1.0.0",
-  "description": "Qlik Predictive Maintenance Command Center demo app",
+  "description": "Predictive Maintenance Command Center demo app",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",

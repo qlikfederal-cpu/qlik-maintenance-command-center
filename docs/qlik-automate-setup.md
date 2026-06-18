@@ -101,7 +101,7 @@ Body:
 Asset:
 
 - If `Part ID` is in the demo alias table, the app uses the mapped mission asset.
-- If `Part ID` is not mapped, the app uses the `Part ID` as the asset ID and `Unknown Asset` as the asset type.
+- If `Part ID` is not mapped, the app assigns one of the existing demo mission assets so the queue still looks realistic.
 
 Queue assignment:
 
